@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Fine Management System | DSA Practical Suite</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- LOGIN MODAL / GATEWAY -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="login-card glass-panel">
+            <div class="login-badge">
+                <span class="badge-icon">🚔</span>
+                <span>TRAFFIC ENFORCEMENT COMMAND</span>
+            </div>
+            <h2>Officer Portal Login</h2>
+            <p class="subtitle">Enter credentials or use instant demo profiles to access the DSA Traffic Management System.</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username / Badge ID</label>
+                    <input type="text" id="username" placeholder="e.g. admin or officer_sharma" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Security Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Authenticate & Enter System</button>
+            </form>
+
+            <div class="demo-credentials-box">
+                <p class="demo-title">⚡ Quick-Fill Demo Credentials:</p>
+                <div class="demo-chips">
+                    <button type="button" class="chip" onclick="fillLogin('admin', 'traffic123')">
+                        <strong>Chief Admin</strong> (admin / traffic123)
+                    </button>
+                    <button type="button" class="chip" onclick="fillLogin('officer_sharma', 'patrol2026')">
+                        <strong>Enforcement Officer</strong> (officer_sharma / patrol2026)
+                    </button>
+                </div>
+            </div>
+            <div id="login-error" class="error-msg hidden"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app-wrapper" class="app-container hidden">
+        <!-- TOP NAVIGATION BAR -->
+        <header class="navbar glass-panel">
+            <div class="nav-brand">
+                <div class="brand-logo">🚦</div>
+                <div>
+                    <h1 class="brand-title">TRAFFIC FINE MANAGEMENT SYSTEM</h1>
+                    <span class="brand-subtitle">Intelligent Traffic Monitoring & Electronic Challan Enforcement Portal</span>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>Enforcement Core Online (Port 8080)</span>
+                </div>
+                <div class="user-profile-badge">
+                    <span class="user-avatar" id="nav-user-avatar">👮</span>
+                    <div class="user-info">
+                        <span class="user-name" id="nav-user-name">Inspector Sharma</span>
+                        <span class="user-role" id="nav-user-role">Enforcement Officer</span>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- MAIN NAVIGATION TABS -->
+        <nav class="tabs-bar">
+            <button class="tab-btn active" data-tab="tab-citations">
+                📋 Challan Directory <span class="badge" id="badge-total-fines">20</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-phase1">
+                ⚖️ Dispute & Penalty Console
+            </button>
+            <button class="tab-btn" data-tab="tab-phase2">
+                🗺️ Checkpoint Network & Index
+            </button>
+            <button class="tab-btn" data-tab="tab-phase3">
+                ⚡ High-Speed Search & Analytics
+            </button>
+            <button class="tab-btn" data-tab="tab-phase4">
+                🎯 Patrol Optimization & Routing
+            </button>
+        </nav>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+
+            <!-- ========================================================= -->
+            <!-- TAB: CITATIONS HUB (OVERVIEW & CRUD DATASETS) -->
+            <!-- ========================================================= -->
+            <section id="tab-citations" class="tab-pane active">
+                <!-- STATS CARDS -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass-panel">
+                        <div class="metric-icon">📑</div>
+                        <div>
+                            <span class="metric-label">Total Citations</span>
+                            <h3 class="metric-val" id="stat-total-fines">20</h3>
+                            <span class="metric-sub">Active Records in Memory Ledger</span>
+                        </div>
+                    </div>
+                    <div class="metric-card glass-panel">
+                        <div class="metric-icon">💵</div>
+                        <div>
+                            <span class="metric-label">Unpaid Fines Revenue</span>
+                            <h3 class="metric-val" id="stat-unpaid-amount">₹42,500</h3>
+                            <span class="metric-sub">Pending Citizen Payment</span>
+                        </div>
+                    </div>
+                    <div class="metric-card glass-panel">
+                        <div class="metric-icon">⚖️</div>
+                        <div>
+                            <span class="metric-label">Contested Disputes</span>
+                            <h3 class="metric-val" id="stat-contested-count">3</h3>
+                            <span class="metric-sub">In Active Review Pipeline</span>
+                        </div>
+                    </div>
+                    <div class="metric-card glass-panel">
+                        <div class="metric-icon">🛡️</div>
+                        <div>
+                            <span class="metric-label">Enforcement Grid Health</span>
+                            <h3 class="metric-val">99.8%</h3>
+                            <span class="metric-sub">Real-Time CCTV & Checkpoint Sync</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLS TOOLBAR -->
+                <div class="toolbar glass-panel">
+                    <div class="toolbar-left">
+                        <button class="btn btn-primary" onclick="openAddFineModal()">+ Issue New Citation</button>
+                        <button class="btn btn-secondary" onclick="undoLastAction()">↩️ Undo Last Action (Stack LIFO)</button>
+                        <button class="btn btn-accent" onclick="generateRandomData(10)">🎲 Generate +10 Random Fines</button>
+                        <button class="btn btn-outline" onclick="resetToDefaults()">🔄 Reset to 20 Seed Records</button>
+                    </div>
+                    <div class="toolbar-right">
+                        <input type="text" id="filter-search" class="search-input" placeholder="Search by Vehicle or Driver..." oninput="filterFinesTable()">
+                        <select id="filter-status" class="select-input" onchange="filterFinesTable()">
+                            <option value="">All Statuses</option>
+                            <option value="UNPAID">UNPAID</option>
+                            <option value="PAID">PAID</option>
+                            <option value="CONTESTED">CONTESTED</option>
+                            <option value="REVIEWED">REVIEWED</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- CITATIONS DATA TABLE -->
+                <div class="table-container glass-panel">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Challan ID</th>
+                                <th>Vehicle Reg.</th>
+                                <th>Driver / Offender</th>
+                                <th>Violation Category</th>
+                                <th>Fine (₹)</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>DSA Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fines-table-body">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB: DISPUTE & PENALTY CONSOLE -->
+            <!-- ========================================================= -->
+            <section id="tab-phase1" class="tab-pane">
+                <div class="section-header">
+                    <h2>Dispute Triage & Penalty Computation Engine</h2>
+                    <p class="section-desc">Active citation ledger, transactional action rollback, automated surcharge calculator, and citizen dispute grievance queue.</p>
+                </div>
+
+                <!-- 1. LINKED LIST SECTION -->
+                <div class="card glass-panel mb-4">
+                    <div class="card-title-bar">
+                        <h3>1. Dynamic Violation Ledger (Pointer-Linked Records)</h3>
+                        <span class="tag tag-primary">Core Data Structure: Custom Linked List</span>
+                    </div>
+                    <p class="card-desc">Citations are dynamically linked in memory through node pointers (`Node.next`), providing instant O(1) front insertion and persistent sequentially traversable history.</p>
+
+                    <div class="ll-controls">
+                        <button class="btn btn-sm btn-outline" onclick="openAddFineModal('head')">Insert at Head O(1)</button>
+                        <button class="btn btn-sm btn-outline" onclick="openAddFineModal('tail')">Insert at Tail O(n)</button>
+                        <button class="btn btn-sm btn-primary" onclick="animateLinkedListTraversal()">▶ Run Animated Traversal O(n)</button>
+                    </div>
+
+                    <!-- Visual Node Chain -->
+                    <div class="visualizer-box">
+                        <div class="visual-label">Linked List Node Chain:</div>
+                        <div id="ll-chain-container" class="node-chain">
+                            <!-- Nodes dynamically rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. STACK & QUEUE SPLIT GRID -->
+                <div class="grid-2-col">
+                    <!-- STACK CARD -->
+                    <div class="card glass-panel">
+                        <div class="card-title-bar">
+                            <h3>2. Action Rollback & Surcharge Engine</h3>
+                            <span class="tag tag-warning">Transaction Architecture: Custom Stack</span>
+                        </div>
+                        <p class="card-desc">Maintains citation audit trail for instant LIFO action undo and evaluates dynamic penalty surcharge expressions.</p>
+
+                        <div class="sub-card">
+                            <h4>Dynamic Penalty Surcharge Calculator (Expression Handling)</h4>
+                            <p class="text-sm">Stack algorithm parses infix formulas, validates balanced delimiters `()`, converts to postfix, and evaluates penalty.</p>
+                            
+                            <div class="form-group mt-2">
+                                <label for="expr-input">Formula Expression:</label>
+                                <div class="input-with-button">
+                                    <input type="text" id="expr-input" value="( 1000 + 200 ) * 2 - 100">
+                                    <button class="btn btn-primary" onclick="evaluateExpression()">Evaluate</button>
+                                </div>
+                            </div>
+
+                            <div class="formula-presets">
+                                <span class="preset-label">Presets:</span>
+                                <button class="chip" onclick="setFormula('( 1000 + 200 ) * 2 - 100')">Speeding + Surcharge</button>
+                                <button class="chip" onclick="setFormula('( 5000 + 15 * 50 ) * 1.18')">High-Speed + GST</button>
+                                <button class="chip" onclick="setFormula('10000 + ( 500 * 4 )')">Drunk Driving + Court Fees</button>
+                            </div>
+
+                            <div id="expr-result-box" class="result-box mt-3 hidden">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QUEUE CARD -->
+                    <div class="card glass-panel">
+                        <div class="card-title-bar">
+                            <h3>3. Citizen Dispute Grievance Pipeline</h3>
+                            <span class="tag tag-info">Scheduling Architecture: Custom FIFO Queue</span>
+                        </div>
+                        <p class="card-desc">Contested traffic violation appeals are scheduled, tracked, and reviewed in strict first-in, first-out sequence.</p>
+
+                        <div class="queue-actions">
+                            <button class="btn btn-sm btn-primary" onclick="openContestModal()">+ Enqueue Contest Appeal</button>
+                            <button class="btn btn-sm btn-accent" onclick="dequeueDispute()">⚡ Review Next Appeal (Dequeue)</button>
+                        </div>
+
+                        <div class="visualizer-box mt-3">
+                            <div class="visual-label">Dispute Pipeline (Front ➔ Rear):</div>
+                            <div id="queue-chain-container" class="queue-pipeline">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <div id="dequeued-alert" class="alert-box success hidden mt-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB: CHECKPOINT NETWORK & CITATION TREE INDEX -->
+            <!-- ========================================================= -->
+            <section id="tab-phase2" class="tab-pane">
+                <div class="section-header">
+                    <h2>City Checkpoint Network & Citation Tree Index</h2>
+                    <p class="section-desc">Hierarchical Binary Search Tree citation index with multi-order traversal algorithms, and 7-junction road network with BFS, DFS, and Dijkstra shortest route calculation.</p>
+                </div>
+
+                <!-- 1. BST SECTION -->
+                <div class="card glass-panel mb-4">
+                    <div class="card-title-bar">
+                        <h3>1. Citation Hierarchical Index (Binary Search Tree)</h3>
+                        <span class="tag tag-success">Search Structure: Custom BST</span>
+                    </div>
+                    <p class="card-desc">Indexes all active citations in a balanced tree keyed by Challan ID for logarithmic O(log n) lookup and sorted chronological traversals.</p>
+
+                    <div class="bst-controls">
+                        <div class="input-with-button">
+                            <input type="number" id="bst-search-id" placeholder="Enter Fine ID to search..." value="1005">
+                            <button class="btn btn-primary" onclick="searchBST()">BST Search O(log n)</button>
+                        </div>
+                        <div class="traversal-buttons">
+                            <button class="btn btn-outline" onclick="runTraversal('inorder')">In-Order Traversal (Sorted)</button>
+                            <button class="btn btn-outline" onclick="runTraversal('preorder')">Pre-Order Traversal (Root-L-R)</button>
+                            <button class="btn btn-outline" onclick="runTraversal('postorder')">Post-Order Traversal (L-R-Root)</button>
+                        </div>
+                    </div>
+
+                    <div id="bst-search-result" class="result-box mt-3 hidden"></div>
+
+                    <!-- Tree Canvas Visualization -->
+                    <div class="tree-canvas-wrapper mt-3">
+                        <div class="visual-label">BST Visual Hierarchy:</div>
+                        <div id="bst-tree-container" class="tree-hierarchy-box">
+                            <!-- SVG Tree rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Traversal Output Stream -->
+                    <div id="traversal-output-box" class="traversal-stream mt-3 hidden">
+                        <h4 id="traversal-title">Traversal Result:</h4>
+                        <div id="traversal-chips" class="chip-stream"></div>
+                    </div>
+                </div>
+
+                <!-- 2. GRAPH SECTION -->
+                <div class="card glass-panel">
+                    <div class="card-title-bar">
+                        <h3>2. City Traffic Junction & Checkpoint Grid</h3>
+                        <span class="tag tag-accent">Spatial Graph: 7-Node Checkpoint Network</span>
+                    </div>
+                    <p class="card-desc">City surveillance checkpoints and highway routes represented via interactive <strong>Adjacency Matrix</strong> and <strong>Adjacency List</strong>.</p>
+
+                    <div class="graph-actions-bar">
+                        <div class="form-inline">
+                            <label>Start Checkpoint:</label>
+                            <select id="graph-start-node" class="select-input">
+                                <option value="0">0: Central Police HQ</option>
+                                <option value="1">1: MG Road Junction</option>
+                                <option value="2">2: Metro Interchange</option>
+                                <option value="3">3: Highway Toll Plaza</option>
+                                <option value="4">4: Cyber Hub Cross</option>
+                                <option value="5">5: Outer Ring Road</option>
+                                <option value="6">6: Airport Checkpost</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="runGraphTraversal('bfs')">Run BFS Traversal</button>
+                            <button class="btn btn-secondary" onclick="runGraphTraversal('dfs')">Run DFS Traversal</button>
+                        </div>
+
+                        <div class="form-inline">
+                            <label>Destination:</label>
+                            <select id="graph-dest-node" class="select-input">
+                                <option value="6">6: Airport Checkpost</option>
+                                <option value="5">5: Outer Ring Road</option>
+                                <option value="4">4: Cyber Hub Cross</option>
+                                <option value="3">3: Highway Toll Plaza</option>
+                                <option value="2">2: Metro Interchange</option>
+                                <option value="1">1: MG Road Junction</option>
+                            </select>
+                            <button class="btn btn-accent" onclick="runDijkstraShortestPath()">Dijkstra Shortest Path</button>
+                        </div>
+                    </div>
+
+                    <!-- Graph Visual & Matrix Split -->
+                    <div class="grid-2-col mt-3">
+                        <div class="sub-card">
+                            <h4>Interactive Junction Network Map</h4>
+                            <div id="graph-svg-container" class="graph-canvas-box">
+                                <!-- SVG Graph nodes and edges -->
+                            </div>
+                            <div id="graph-traversal-res" class="traversal-stream mt-2 hidden"></div>
+                        </div>
+
+                        <div class="sub-card">
+                            <h4>Graph Representations</h4>
+                            <div class="tabs-sub">
+                                <button class="tab-sub-btn active" onclick="switchGraphView('matrix')">Adjacency Matrix</button>
+                                <button class="tab-sub-btn" onclick="switchGraphView('list')">Adjacency List</button>
+                            </div>
+                            <div id="graph-matrix-view" class="matrix-table-wrapper mt-2">
+                                <!-- Table rendered here -->
+                            </div>
+                            <div id="graph-list-view" class="adj-list-wrapper mt-2 hidden">
+                                <!-- Adj list rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB: HIGH-SPEED SEARCH & CITATION ANALYTICS -->
+            <!-- ========================================================= -->
+            <section id="tab-phase3" class="tab-pane">
+                <div class="section-header">
+                    <h2>High-Speed Search & Citation Analytics Engine</h2>
+                    <p class="section-desc">Real-time lookup benchmark (Sequential Scan vs. Divide-and-Conquer Binary Search) and high-throughput sorting engine (Merge Sort vs. Quick Sort) with execution timers.</p>
+                </div>
+
+                <!-- 1. SEARCHING BENCHMARK -->
+                <div class="card glass-panel mb-4">
+                    <div class="card-title-bar">
+                        <h3>1. Citation Query Speed Benchmark (Linear vs. Binary Search)</h3>
+                        <span class="tag tag-primary">Core Engine: Dual Search Comparator</span>
+                    </div>
+
+                    <div class="search-form-row">
+                        <div class="form-group">
+                            <label>Target Citation ID to Search:</label>
+                            <input type="number" id="search-target-id" value="1015">
+                        </div>
+                        <button class="btn btn-primary" onclick="runSearchBenchmark()">Run Comparative Benchmark</button>
+                    </div>
+
+                    <div class="grid-2-col mt-3">
+                        <!-- LINEAR SEARCH CARD -->
+                        <div class="metric-card glass-panel" id="linear-search-card">
+                            <div class="card-title-bar">
+                                <h4>Linear Search</h4>
+                                <span class="tag tag-warning">O(n)</span>
+                            </div>
+                            <div class="metric-val" id="linear-time">-- µs</div>
+                            <div class="metric-stats">
+                                <span>Comparisons Made: <strong id="linear-comps">--</strong></span>
+                                <span>Status: <strong id="linear-status">Idle</strong></span>
+                            </div>
+                            <div class="step-trace-box" id="linear-trace">
+                                Run benchmark to view step-by-step trace.
+                            </div>
+                        </div>
+
+                        <!-- BINARY SEARCH CARD -->
+                        <div class="metric-card glass-panel" id="binary-search-card">
+                            <div class="card-title-bar">
+                                <h4>Binary Search</h4>
+                                <span class="tag tag-success">O(log n)</span>
+                            </div>
+                            <div class="metric-val" id="binary-time">-- µs</div>
+                            <div class="metric-stats">
+                                <span>Comparisons Made: <strong id="binary-comps">--</strong></span>
+                                <span>Status: <strong id="binary-status">Idle</strong></span>
+                            </div>
+                            <div class="step-trace-box" id="binary-trace">
+                                Run benchmark to view divide-and-conquer trace.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. SORTING BENCHMARK -->
+                <div class="card glass-panel">
+                    <div class="card-title-bar">
+                        <h3>2. High-Throughput Sorting Engine (Merge Sort vs. Quick Sort)</h3>
+                        <span class="tag tag-accent">Benchmark Engine: O(n log n) Analyzers</span>
+                    </div>
+
+                    <div class="sort-controls-row">
+                        <div class="form-group">
+                            <label>Sort By Field:</label>
+                            <select id="sort-field" class="select-input">
+                                <option value="amount">Fine Amount (₹)</option>
+                                <option value="id">Challan ID</option>
+                                <option value="vehicle">Vehicle Registration</option>
+                                <option value="date">Citation Date</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Order:</label>
+                            <select id="sort-order" class="select-input">
+                                <option value="true">Ascending (Low to High)</option>
+                                <option value="false">Descending (High to Low)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="runSortingBenchmark()">Execute Sorting Benchmark</button>
+                    </div>
+
+                    <!-- Sorting Metrics Table -->
+                    <div class="table-container mt-3">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Time Complexity</th>
+                                    <th>Space Complexity</th>
+                                    <th>Comparisons</th>
+                                    <th>Swaps / Merges</th>
+                                    <th>Execution Time</th>
+                                    <th>Efficiency Verdict</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sort-metrics-tbody">
+                                <tr>
+                                    <td><strong>Merge Sort</strong> (Stable Divide & Conquer)</td>
+                                    <td><code>O(n log n)</code></td>
+                                    <td><code>O(n)</code> Auxiliary</td>
+                                    <td id="merge-comps">--</td>
+                                    <td id="merge-swaps">--</td>
+                                    <td id="merge-time">--</td>
+                                    <td>Guaranteed logarithmic time; stable ordering.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Quick Sort</strong> (In-Place Partition)</td>
+                                    <td><code>O(n log n)</code> avg, <code>O(n²)</code> worst</td>
+                                    <td><code>O(log n)</code> Call Stack</td>
+                                    <td id="quick-comps">--</td>
+                                    <td id="quick-swaps">--</td>
+                                    <td id="quick-time">--</td>
+                                    <td>In-place cache-friendly partitioning.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Sorted Records Preview -->
+                    <div class="sub-card mt-3">
+                        <h4>Sorted Citations Result:</h4>
+                        <div class="table-container max-h-300">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Vehicle</th>
+                                        <th>Driver</th>
+                                        <th>Violation</th>
+                                        <th>Amount (₹)</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sorted-table-body">
+                                    <!-- Populated after sort -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB: PATROL OPTIMIZATION & ROUTING -->
+            <!-- ========================================================= -->
+            <section id="tab-phase4" class="tab-pane">
+                <div class="section-header">
+                    <h2>Patrol Optimization & Intelligent Surveillance Routing</h2>
+                    <p class="section-desc">Automated greedy surveillance shift allocation, dynamic programming revenue recovery optimizer, and backtracking non-cyclic patrol route explorer.</p>
+                </div>
+
+                <!-- 1. GREEDY TECHNIQUE -->
+                <div class="card glass-panel mb-4">
+                    <div class="card-title-bar">
+                        <h3>1. Interceptor Patrol Shift Scheduler (Greedy Activity Selection)</h3>
+                        <span class="tag tag-success">Decision Criterion: Earliest Finish Time</span>
+                    </div>
+                    <p class="card-desc">Given 8 scheduled checkpoint surveillance shift requests, an interceptor patrol unit determines the maximum possible non-overlapping shifts.</p>
+
+                    <div class="mb-3">
+                        <button class="btn btn-primary" onclick="solveGreedyShifts()">▶ Run Greedy Shift Selector</button>
+                    </div>
+
+                    <div class="grid-2-col">
+                        <div class="sub-card">
+                            <h4>All Requested Patrol Shifts (24-Hour Timeline):</h4>
+                            <div id="greedy-shifts-list" class="shift-cards-container">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <h4>Greedy Decision Trace & Schedule:</h4>
+                            <div id="greedy-decision-box" class="trace-box">
+                                Click 'Run Greedy Shift Selector' to see step-by-step decisions.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. DYNAMIC PROGRAMMING -->
+                <div class="card glass-panel mb-4">
+                    <div class="card-title-bar">
+                        <h3>2. Citation Audit Revenue Recovery Optimizer (0/1 Knapsack Dynamic Programming)</h3>
+                        <span class="tag tag-accent">Optimization Engine: 2D Dynamic Programming</span>
+                    </div>
+                    <p class="card-desc">Given an officer's shift audit capacity in hours, selects the optimal subset of high-value contested citations to maximize total recovered fine revenue.</p>
+
+                    <div class="knapsack-controls">
+                        <div class="form-group">
+                            <label>Officer Shift Capacity (Hours):</label>
+                            <input type="number" id="knapsack-capacity" value="8" min="1" max="15">
+                        </div>
+                        <button class="btn btn-primary" onclick="solveKnapsackDP()">Compute Optimal Recovery & DP Table</button>
+                    </div>
+
+                    <div id="knapsack-summary-box" class="result-box mt-3 hidden"></div>
+
+                    <!-- 2D DP Table -->
+                    <div class="sub-card mt-3">
+                        <h4>Dynamic Programming Matrix Grid (dp[item][capacity]):</h4>
+                        <div class="table-container max-h-350">
+                            <div id="dp-matrix-container">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. BACKTRACKING -->
+                <div class="card glass-panel">
+                    <div class="card-title-bar">
+                        <h3>3. Checkpoint Interception Route Explorer (Backtracking Non-Cyclic Paths)</h3>
+                        <span class="tag tag-warning">Pathfinding Engine: Exhaustive Backtracking</span>
+                    </div>
+                    <p class="card-desc">Discovers all possible non-cyclic interception and patrol routes connecting Origin to Destination checkpoint without visiting congested junctions twice.</p>
+
+                    <div class="backtrack-controls">
+                        <div class="form-group">
+                            <label>Origin Checkpoint:</label>
+                            <select id="bt-src" class="select-input">
+                                <option value="0">0: Central Police HQ</option>
+                                <option value="1">1: MG Road Junction</option>
+                                <option value="2">2: Metro Interchange</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Destination Checkpoint:</label>
+                            <select id="bt-dest" class="select-input">
+                                <option value="5">5: Outer Ring Road</option>
+                                <option value="6">6: Airport Checkpost</option>
+                                <option value="4">4: Cyber Hub Cross</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="solveBacktrackingRoutes()">Find All Acyclic Patrol Routes</button>
+                    </div>
+
+                    <div id="bt-results-box" class="sub-card mt-3 hidden">
+                        <h4>Discovered Intercept Routes:</h4>
+                        <div id="bt-routes-list" class="routes-container"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: ADD NEW CITATION -->
+    <div id="modal-add-fine" class="modal-overlay hidden">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h3>Issue Traffic Citation (Challan)</h3>
+                <button class="btn-close" onclick="closeModal('modal-add-fine')">✕</button>
+            </div>
+            <form id="form-add-fine" onsubmit="submitAddFine(event)">
+                <div class="form-group">
+                    <label>Vehicle Registration Number:</label>
+                    <input type="text" id="add-vehicle" placeholder="e.g. KA-01-AB-1234" required>
+                </div>
+                <div class="form-group">
+                    <label>Driver / Offender Name:</label>
+                    <input type="text" id="add-driver" placeholder="e.g. Ramesh Kumar" required>
+                </div>
+                <div class="form-group">
+                    <label>Violation Category:</label>
+                    <select id="add-violation" class="select-input" required>
+                        <option value="Speeding (>80 km/h in 50 zone)">Speeding (>80 km/h in 50 zone)</option>
+                        <option value="Red Light Jump">Red Light Jump</option>
+                        <option value="Drunk Driving (BAC > 0.03)">Drunk Driving (BAC > 0.03)</option>
+                        <option value="No Helmet (Rider & Pillion)">No Helmet (Rider & Pillion)</option>
+                        <option value="Wrong Side Driving">Wrong Side Driving</option>
+                        <option value="Using Mobile While Driving">Using Mobile While Driving</option>
+                        <option value="No Seatbelt">No Seatbelt</option>
+                        <option value="Dangerous / Rash Driving">Dangerous / Rash Driving</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fine Amount (₹):</label>
+                    <input type="number" id="add-amount" placeholder="1000" min="100" step="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Violation Location:</label>
+                    <select id="add-location" class="select-input" required>
+                        <option value="MG Road Junction">MG Road Junction</option>
+                        <option value="Metro Interchange">Metro Interchange</option>
+                        <option value="Highway Toll Plaza">Highway Toll Plaza</option>
+                        <option value="Cyber Hub Cross">Cyber Hub Cross</option>
+                        <option value="Outer Ring Road">Outer Ring Road</option>
+                        <option value="Airport Checkpost">Airport Checkpost</option>
+                        <option value="Central Police HQ Cross">Central Police HQ Cross</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-fine')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Insert into Linked List & BST</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONTEST CITATION (ENQUEUE) -->
+    <div id="modal-contest" class="modal-overlay hidden">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h3>Submit Citizen Dispute Appeal (Queue Enqueue)</h3>
+                <button class="btn-close" onclick="closeModal('modal-contest')">✕</button>
+            </div>
+            <form id="form-contest" onsubmit="submitContest(event)">
+                <div class="form-group">
+                    <label>Fine ID to Contest:</label>
+                    <input type="number" id="contest-fine-id" required>
+                </div>
+                <div class="form-group">
+                    <label>Citizen / Applicant Name:</label>
+                    <input type="text" id="contest-name" placeholder="Full Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Contest Reason / Statement:</label>
+                    <textarea id="contest-reason" rows="3" placeholder="Explain why the violation should be dismissed..." required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-contest')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Enqueue into Dispute Queue</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
